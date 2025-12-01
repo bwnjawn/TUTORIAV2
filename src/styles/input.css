@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Forzamos el color de fondo global.
+   bg-gray-50 es el color estándar de Tailwind para fondos suaves.
+   Si tu plantilla usa uno específico, Tailwind lo tomará de tu config.
+*/
+body {
+    @apply bg-gray-50 text-gray-800 font-body;
+}

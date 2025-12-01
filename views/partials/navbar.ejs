@@ -1,0 +1,129 @@
+<section class="overflow-hidden relative z-50">
+  <div class="container mx-auto px-4 py-6">
+    <div class="flex items-center justify-between">
+      
+      <!-- 1. Logo (Izquierda) -->
+      <div class="w-auto flex-shrink-0">
+        <a href="/">
+          <!-- Logo más grande: h-12 en móviles, h-16 en desktop -->
+          <img src="/img/fauna-assets/headers/Logo_tutoria.png" alt="Tutor IA" class="h-16 md:h-48 object-contain" 
+               onerror="this.onerror=null; this.src='/img/logo-white.svg';">
+        </a>
+      </div>
+
+      <!-- 2. Menú Central (Estilo Burbuja) - Solo Desktop -->
+      <div class="hidden lg:flex flex-grow justify-center">
+        <div class="flex items-center px-8 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full shadow-lg">
+          <ul class="flex items-center gap-8">
+            <li>
+              <a class="text-base font-medium text-white hover:text-lime-300 transition duration-200" href="/marketplace">
+                Ayudantías
+              </a>
+            </li>
+            <li>
+              <a class="text-base font-medium text-white hover:text-lime-300 transition duration-200" href="/groups">
+                Grupos
+              </a>
+            </li>
+            <li>
+              <a class="text-base font-medium text-white hover:text-lime-300 transition duration-200" href="/tutor-ai">
+                Tutor IA
+              </a>
+            </li>
+            <li>
+              <a class="text-base font-medium text-white hover:text-lime-300 transition duration-200" href="/materiales">
+                Materiales
+              </a>
+            </li>
+            <li>
+              <a class="text-base font-medium text-white hover:text-lime-300 transition duration-200" href="/pricing">
+                Planes
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3. Botones (Derecha) - Solo Desktop -->
+      <div class="hidden lg:flex w-auto flex-shrink-0 gap-4">
+        <a href="/login" class="px-4 py-2 text-white font-medium hover:text-lime-300 transition duration-200">
+          Ingresar
+        </a>
+        <a href="/register" class="inline-block py-2.5 px-6 text-sm font-bold text-teal-900 bg-lime-400 hover:bg-lime-300 rounded-full transition duration-200 shadow-md">
+          Registrarse
+        </a>
+      </div>
+
+      <!-- Menú Móvil (Hamburguesa) -->
+      <div class="w-auto lg:hidden">
+        <a href="#" class="navbar-burger text-white hover:text-lime-400">
+          <svg width="32" height="32" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="56" height="56" rx="28" fill="white" fill-opacity="0.1"></rect>
+            <path d="M37 32H19M37 24H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  </div>
+  
+  <!-- Menú Móvil Desplegable -->
+  <div class="hidden navbar-menu fixed top-0 left-0 bottom-0 w-full z-50">
+    <div class="navbar-backdrop fixed inset-0 bg-gray-900 opacity-90"></div>
+    <nav class="relative flex flex-col py-8 px-8 w-full max-w-sm h-full bg-teal-900 overflow-y-auto">
+      <div class="flex items-center justify-between mb-8">
+        <a class="inline-block" href="/">
+           <img src="/img/fauna-assets/headers/Logo_tutoria.png" alt="Tutor IA" class="h-10">
+        </a>
+        <a class="navbar-burger text-white cursor-pointer" href="#">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </a>
+      </div>
+      
+      <ul class="flex flex-col gap-6">
+        <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/marketplace">Ayudantías</a></li>
+        <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/groups">Grupos</a></li>
+        <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/tutor-ai">Chat IA</a></li>
+        <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/materiales">Materiales</a></li>
+        <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/pricing">Planes</a></li>
+      </ul>
+
+      <div class="mt-auto pt-8 border-t border-teal-800">
+        <a href="/login" class="block w-full py-4 px-6 mb-4 text-center text-white font-bold border border-white/20 rounded-full hover:bg-white/10 transition duration-200">
+          Ingresar
+        </a>
+        <a href="/register" class="block w-full py-4 px-6 text-center text-teal-900 font-bold bg-lime-400 hover:bg-lime-300 rounded-full transition duration-200">
+          Registrarse
+        </a>
+      </div>
+    </nav>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const burgers = document.querySelectorAll('.navbar-burger');
+    const menu = document.querySelectorAll('.navbar-menu');
+    const backdrop = document.querySelectorAll('.navbar-backdrop');
+
+    if (burgers.length && menu.length) {
+        burgers.forEach(burger => {
+            burger.addEventListener('click', function(e) {
+                e.preventDefault(); 
+                menu.forEach(m => m.classList.toggle('hidden'));
+            });
+        });
+    }
+
+    if (backdrop.length) {
+        backdrop.forEach(b => {
+            b.addEventListener('click', function() {
+                menu.forEach(m => m.classList.toggle('hidden'));
+            });
+        });
+    }
+});
+</script>
