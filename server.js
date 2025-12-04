@@ -7,6 +7,7 @@ const cors = require('cors');
 
 // Importar Rutas
 const viewRoutes = require('./src/routes/viewRoutes');
+const authRoutes = require('./src/routes/authRoutes');
 
 // Inicializar App
 const app = express();
@@ -28,6 +29,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // --- RUTAS ---
 app.use('/', viewRoutes);
+app.use('/api/auth', authRoutes);
 
 // Arrancar Servidor
 app.listen(PORT, () => {

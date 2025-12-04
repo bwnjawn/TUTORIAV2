@@ -2,26 +2,48 @@ const renderLanding = (req, res) => {
     res.render('pages/landing', { title: 'Tutor IA - Inicio' });
 };
 
+// --- LOGIN MODIFICADO ---
 const renderLogin = (req, res) => {
-    res.render('auth/login', { title: 'Iniciar Sesión - Tutor IA' });
+    let alertMessage = null;
+    
+    // Si la URL trae ?alert=registered, mostramos mensaje de éxito
+    if (req.query.alert === 'registered') {
+        alertMessage = 'Tu cuenta ha sido creada. Por favor inicia sesión.';
+    }
+
+    res.render('auth/login', { 
+        title: 'Iniciar Sesión - Tutor IA',
+        alert: alertMessage // Pasamos el mensaje a la vista
+    });
 };
+// ------------------------
 
 const renderRegister = (req, res) => {
     res.render('auth/register', { title: 'Crear Cuenta - Tutor IA' });
 };
 
 const renderDashboard = (req, res) => {
-    // Simulamos un usuario para el diseño (en la Fase 3 será real)
+    const user = req.user || {}; 
+
+    let displayName = user.email;
+    if (user.first_name) {
+        displayName = `${user.first_name} ${user.last_name_1 || ''}`.trim();
+    } else if (user.user_metadata && user.user_metadata.first_name) {
+        displayName = `${user.user_metadata.first_name} ${user.user_metadata.last_name_1 || ''}`.trim();
+    }
+
     res.render('dashboard/home', { 
         title: 'Mi Panel - Tutor IA',
-        user: { name: 'Estudiante', role: 'student' } 
+        user: { 
+            name: displayName,
+            role: user.role || 'student',
+            credits: user.daily_ai_credits 
+        } 
     });
 };
 
-// Placeholders para páginas que están en el menú pero no tienen diseño aún
 const renderPlaceholder = (req, res) => {
     res.render('pages/landing', { title: 'Próximamente' }); 
-    // Por ahora redirigimos a landing o podrías crear una vista 'coming-soon'
 };
 
 module.exports = {

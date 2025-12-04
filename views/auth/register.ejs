@@ -15,14 +15,41 @@
                 <h3 class="text-3xl font-heading font-bold text-center mb-2">Crea tu cuenta</h3>
                 <p class="text-gray-500 text-center mb-8">Únete a la comunidad de Tutor IA</p>
                 
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                        <span class="block sm:inline"><%= error %></span>
+                    </div>
+                <% } %>
+
                 <form action="/api/auth/register" method="POST">
-                    <div class="mb-6">
-                        <label class="block text-gray-700 text-sm font-bold mb-2" for="fullname">Nombre Completo</label>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Nombre</label>
                         <input class="w-full px-4 py-3 rounded-full border border-gray-300 focus:border-teal-500 focus:ring focus:ring-teal-200 outline-none transition duration-200" 
-                               type="text" id="fullname" name="fullname" placeholder="Ej. Juan Pérez" required>
+                               type="text" name="first_name" placeholder="Ej. Juan" required>
                     </div>
 
-                    <div class="mb-6">
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Primer Apellido</label>
+                            <input class="w-full px-4 py-3 rounded-full border border-gray-300 focus:border-teal-500 focus:ring focus:ring-teal-200 outline-none transition duration-200" 
+                                   type="text" name="last_name_1" placeholder="Pérez" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Segundo Apellido</label>
+                            <input class="w-full px-4 py-3 rounded-full border border-gray-300 focus:border-teal-500 focus:ring focus:ring-teal-200 outline-none transition duration-200" 
+                                   type="text" name="last_name_2" placeholder="González">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">RUT</label>
+                        <input class="w-full px-4 py-3 rounded-full border border-gray-300 focus:border-teal-500 focus:ring focus:ring-teal-200 outline-none transition duration-200" 
+                               type="text" name="rut" placeholder="12.345.678-9" required>
+                        <p class="text-xs text-gray-500 mt-1 ml-2">Formato: 12.345.678-9 (con puntos y guión)</p>
+                    </div>
+
+                    <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2" for="email">Email</label>
                         <input class="w-full px-4 py-3 rounded-full border border-gray-300 focus:border-teal-500 focus:ring focus:ring-teal-200 outline-none transition duration-200" 
                                type="email" id="email" name="email" placeholder="tu@email.com" required>
@@ -34,7 +61,6 @@
                                type="password" id="password" name="password" placeholder="Mínimo 6 caracteres" required>
                     </div>
 
-                    <!-- Input oculto para el rol (por defecto student) -->
                     <input type="hidden" name="role" value="student">
 
                     <button class="w-full py-4 px-6 text-teal-900 font-bold bg-lime-400 hover:bg-lime-300 rounded-full transition duration-200 shadow-lg">
@@ -43,7 +69,7 @@
                 </form>
 
                 <p class="mt-8 text-center text-gray-600">
-                    ¿Ya tienes cuenta? 
+                    ¿Ya tienes cuenta?
                     <a class="text-teal-600 font-bold hover:underline" href="/login">Ingresa aquí</a>
                 </p>
             </div>
