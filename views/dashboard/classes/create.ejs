@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%- include('../../partials/head') %>
+</head>
+<body class="bg-gray-50 font-body">
+
+    <div class="flex h-screen overflow-hidden">
+        <%- include('../../partials/sidebar') %>
+
+        <div class="flex-1 flex flex-col lg:pl-64 h-full">
+            <div class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+                <a href="/app/dashboard">
+                    <img src="/img/fauna-assets/headers/Logo_tutoria.png" alt="Tutor IA" class="h-8">
+                </a>
+            </div>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+                <div class="max-w-3xl mx-auto">
+                    
+                    <div class="mb-8 flex items-center justify-between">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Nueva Ayudantía 📚</h1>
+                            <p class="text-gray-500">Publica una clase para que los estudiantes te encuentren.</p>
+                        </div>
+                        <a href="/app/my-classes" class="text-gray-500 hover:text-teal-700 font-medium">
+                            &larr; Volver a mis clases
+                        </a>
+                    </div>
+
+                    <!-- Mensaje de Error (Si falla la BD) -->
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6" role="alert">
+                            <p class="font-bold">Error</p>
+                            <p><%= error %></p>
+                        </div>
+                    <% } %>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                        <form action="/app/my-classes/create" method="POST">
+                            
+                            <!-- Título -->
+                            <div class="mb-6">
+                                <label class="block text-gray-700 font-bold mb-2">Título del Anuncio</label>
+                                <input type="text" name="title" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-teal-500 outline-none" 
+                                       placeholder="Ej. Reforzamiento intensivo para Certamen 1" required>
+                            </div>
+
+                            <!-- Materia (SELECT MEJORADO) -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-gray-700 font-bold mb-2">Asignatura / Ramo</label>
+                                    <div class="relative">
+                                        <select name="subject" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-teal-500 outline-none bg-white appearance-none cursor-pointer" required>
+                                            <option value="" disabled selected>Selecciona la materia...</option>
+                                            
+                                            <optgroup label="Matemáticas y Estadística">
+                                                <option value="Calculo I">Cálculo I (Diferencial)</option>
+                                                <option value="Calculo II">Cálculo II (Integral)</option>
+                                                <option value="Calculo III">Cálculo III (Vectorial)</option>
+                                                <option value="Algebra Lineal">Álgebra Lineal</option>
+                                                <option value="Estadistica">Probabilidades y Estadística</option>
+                                            </optgroup>
+
+                                            <optgroup label="Ciencias Básicas">
+                                                <option value="Fisica Mecanica">Física Mecánica</option>
+                                                <option value="Electromagnetismo">Electromagnetismo</option>
+                                                <option value="Quimica General">Química General</option>
+                                                <option value="Biologia">Biología Celular</option>
+                                            </optgroup>
+
+                                            <optgroup label="Programación">
+                                                <option value="Python">Python</option>
+                                                <option value="Java">Java / Objetos</option>
+                                                <option value="Web">Desarrollo Web</option>
+                                                <option value="Base de Datos">Base de Datos (SQL)</option>
+                                            </optgroup>
+
+                                            <optgroup label="Idiomas">
+                                                <option value="Ingles">Inglés</option>
+                                                <option value="Frances">Francés</option>
+                                            </optgroup>
+
+                                            <optgroup label="Otros">
+                                                <option value="Economia">Economía</option>
+                                                <option value="Contabilidad">Contabilidad</option>
+                                                <option value="Otro">Otro tema específico</option>
+                                            </optgroup>
+                                        </select>
+                                        <!-- Flechita decorativa -->
+                                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                                            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 font-bold mb-2">Precio por Hora ($CLP)</label>
+                                    <div class="relative">
+                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
+                                        <input type="number" name="price" min="0" step="1000" class="w-full pl-8 pr-4 py-3 rounded-xl border border-gray-300 focus:border-teal-500 outline-none" 
+                                               placeholder="15000" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modalidad -->
+                            <div class="mb-6">
+                                <label class="block text-gray-700 font-bold mb-2">Modalidad</label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 w-full transition-colors has-[:checked]:border-teal-500 has-[:checked]:bg-teal-50">
+                                        <input type="radio" name="modality" value="online" class="form-radio text-teal-500 h-5 w-5 focus:ring-teal-500" checked>
+                                        <span class="ml-3 font-medium text-gray-700">Online (Zoom/Meet)</span>
+                                    </label>
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 w-full transition-colors has-[:checked]:border-teal-500 has-[:checked]:bg-teal-50">
+                                        <input type="radio" name="modality" value="presencial" class="form-radio text-teal-500 h-5 w-5 focus:ring-teal-500">
+                                        <span class="ml-3 font-medium text-gray-700">Presencial</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Descripción -->
+                            <div class="mb-8">
+                                <label class="block text-gray-700 font-bold mb-2">Descripción Detallada</label>
+                                <textarea name="description" rows="5" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-teal-500 outline-none resize-none" 
+                                          placeholder="Detalla tu metodología, si incluyes material de apoyo, tu disponibilidad horaria, etc." required></textarea>
+                            </div>
+
+                            <!-- Botones -->
+                            <div class="flex items-center justify-end pt-6 border-t border-gray-100">
+                                <a href="/app/dashboard" class="text-gray-500 hover:text-gray-700 font-medium mr-6">Cancelar</a>
+                                <button type="submit" class="bg-lime-400 hover:bg-lime-300 text-teal-900 font-bold py-3 px-8 rounded-xl shadow-md transform hover:-translate-y-0.5 transition duration-200">
+                                    Publicar Clase
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

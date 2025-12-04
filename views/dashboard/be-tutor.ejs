@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%- include('../partials/head') %>
+</head>
+<body class="bg-gray-50 font-body">
+
+    <div class="flex h-screen overflow-hidden">
+        <%- include('../partials/sidebar') %>
+
+        <div class="flex-1 flex flex-col lg:pl-64 h-full">
+            <!-- Topbar Móvil -->
+            <div class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+                <a href="/app/dashboard">
+                    <img src="/img/fauna-assets/headers/Logo_tutoria.png" alt="Tutor IA" class="h-8">
+                </a>
+            </div>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+                <div class="max-w-4xl mx-auto">
+                    
+                    <div class="mb-8 text-center">
+                        <h1 class="text-3xl font-bold text-teal-900 mb-2">Postulación a Tutor 🎓</h1>
+                        <p class="text-gray-600">Únete al equipo docente de Tutor IA. Completa tu perfil profesional.</p>
+                    </div>
+
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-r shadow-sm mb-6">
+                            <p class="font-bold">Error</p>
+                            <p><%= error %></p>
+                        </div>
+                    <% } %>
+
+                    <% if (typeof success !== 'undefined' && success) { %>
+                        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-6 rounded-r shadow-sm mb-6 text-center">
+                            <svg class="w-12 h-12 mx-auto text-green-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <h3 class="text-xl font-bold mb-2">¡Postulación Recibida!</h3>
+                            <p>Tu perfil está siendo revisado por nuestro equipo académico. Te notificaremos pronto.</p>
+                            <a href="/app/dashboard" class="inline-block mt-4 text-teal-700 font-bold hover:underline">Volver al Inicio</a>
+                        </div>
+                    <% } else { %>
+
+                        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                            <div class="bg-teal-900 px-8 py-4">
+                                <h3 class="text-white font-bold text-lg">Formulario de Ingreso</h3>
+                            </div>
+                            
+                            <form action="/app/be-tutor" method="POST" class="p-8">
+                                
+                                <!-- Sección 1: Perfil Académico -->
+                                <div class="mb-8 border-b border-gray-100 pb-6">
+                                    <h4 class="text-teal-900 font-bold mb-4 flex items-center">
+                                        <span class="bg-teal-100 text-teal-800 w-6 h-6 rounded-full flex items-center justify-center text-xs mr-2">1</span>
+                                        Perfil Académico
+                                    </h4>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-gray-700 text-sm font-bold mb-2">Tu Área Fuerte</label>
+                                            <select name="area" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-teal-500 outline-none bg-white">
+                                                <option value="" disabled selected>Selecciona tu especialidad principal...</option>
+                                                <option value="matematicas">Matemáticas y Estadística</option>
+                                                <option value="ciencias">Ciencias (Física, Química, Bio)</option>
+                                                <option value="programacion">Programación e Informática</option>
+                                                <option value="idiomas">Idiomas</option>
+                                                <option value="humanidades">Humanidades y Ciencias Sociales</option>
+                                                <option value="economia">Economía y Negocios</option>
+                                                <option value="otro">Otro</option>
+                                            </select>
+                                            <p class="text-xs text-gray-400 mt-1">Esto nos ayuda a categorizar tu perfil.</p>
+                                        </div>
+                                        <div>
+                                            <label class="block text-gray-700 text-sm font-bold mb-2">Titular de Perfil</label>
+                                            <input type="text" name="specialty" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-teal-500 outline-none" 
+                                                   placeholder="Ej. Experto en Matemáticas Universitarias" required>
+                                            <p class="text-xs text-gray-400 mt-1">Una frase corta que aparecerá bajo tu nombre.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sección 2: Carta de Motivación -->
+                                <div class="mb-8 border-b border-gray-100 pb-6">
+                                    <h4 class="text-teal-900 font-bold mb-4 flex items-center">
+                                        <span class="bg-teal-100 text-teal-800 w-6 h-6 rounded-full flex items-center justify-center text-xs mr-2">2</span>
+                                        Carta de Presentación
+                                    </h4>
+                                    
+                                    <div class="mb-4">
+                                        <label class="block text-gray-700 text-sm font-bold mb-2">Cuéntanos sobre ti</label>
+                                        <p class="text-xs text-gray-500 mb-2">Para evaluar tu perfil, necesitamos saber tu contexto académico. Por favor incluye: <strong>Carrera, Universidad, Año actual, Ciudad y tu motivación.</strong></p>
+                                        <textarea name="bio" rows="6" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-teal-500 outline-none resize-none" 
+                                                  placeholder="Ej: Hola, soy Benjamín, estudiante de 3er año de Ingeniería Civil Industrial en la Universidad de Chile (Santiago). Me gustaría ser tutor porque tengo experiencia ayudando a mis compañeros en Cálculo y me apasiona enseñar..." required></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Sección 3: Evidencia -->
+                                <div class="mb-8">
+                                    <h4 class="text-teal-900 font-bold mb-4 flex items-center">
+                                        <span class="bg-teal-100 text-teal-800 w-6 h-6 rounded-full flex items-center justify-center text-xs mr-2">3</span>
+                                        Respaldo Académico
+                                    </h4>
+                                    
+                                    <div>
+                                        <label class="block text-gray-700 text-sm font-bold mb-2">Enlace a Documentos</label>
+                                        <div class="flex">
+                                            <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                            </span>
+                                            <input type="url" name="evidence_url" class="w-full px-4 py-3 rounded-r-xl border border-gray-300 focus:border-teal-500 outline-none" 
+                                                   placeholder="https://drive.google.com/..." required>
+                                        </div>
+                                        <p class="text-xs text-gray-500 mt-2">Por favor sube tu <strong>Currículum</strong> y <strong>Certificado de Notas</strong> a una carpeta de Google Drive o Dropbox y pega el enlace público aquí.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-end">
+                                    <a href="/app/dashboard" class="text-gray-500 hover:text-gray-700 font-medium mr-6 transition-colors">Cancelar</a>
+                                    <button type="submit" class="bg-lime-400 hover:bg-lime-300 text-teal-900 font-bold py-3 px-8 rounded-xl shadow-md transform hover:-translate-y-0.5 transition duration-200">
+                                        Enviar Postulación
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    <% } %>
+
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

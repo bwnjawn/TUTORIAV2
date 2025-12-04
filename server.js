@@ -5,9 +5,10 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 
-// Importar Rutas
+// 1. Importar Rutas
 const viewRoutes = require('./src/routes/viewRoutes');
 const authRoutes = require('./src/routes/authRoutes');
+const adminRoutes = require('./src/routes/adminRoutes'); // <--- Nueva ruta de Admin
 
 // Inicializar App
 const app = express();
@@ -27,12 +28,12 @@ app.set('views', path.join(__dirname, 'views'));
 // Archivos Estáticos
 app.use(express.static(path.join(__dirname, 'public')));
 
-// --- RUTAS ---
-app.use('/', viewRoutes);
-app.use('/api/auth', authRoutes);
+// --- 2. DEFINICIÓN DE RUTAS ---
+app.use('/', viewRoutes);           // Rutas de vistas (Landing, Dashboard, Login visual)
+app.use('/api/auth', authRoutes);   // Rutas de lógica de Auth (Register, Login, Logout)
+app.use('/admin', adminRoutes);     // Rutas de Backoffice (Solo Admins)
 
 // Arrancar Servidor
 app.listen(PORT, () => {
     console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
-    console.log(`🎨 Tailwind listo.`);
 });

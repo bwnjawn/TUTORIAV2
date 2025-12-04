@@ -43,6 +43,7 @@
                             <p class="text-3xl font-bold text-gray-900">0</p>
                         </div>
                         
+                        <!-- TARJETA DE CRÉDITOS IA (CORREGIDA) -->
                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                             <div class="flex items-center justify-between mb-4">
                                 <h3 class="text-gray-500 text-sm font-medium">Créditos IA</h3>
@@ -50,7 +51,11 @@
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                                 </span>
                             </div>
-                            <p class="text-3xl font-bold text-gray-900">5 <span class="text-sm font-normal text-gray-400">/ 5 diarios</span></p>
+                            <!-- AQUI ESTABA EL ERROR: Antes decía "5", ahora usa la variable -->
+                            <p class="text-3xl font-bold text-gray-900">
+                                <%= user.credits !== undefined ? user.credits : 0 %> 
+                                <span class="text-sm font-normal text-gray-400">/ disponibles</span>
+                            </p>
                         </div>
 
                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
