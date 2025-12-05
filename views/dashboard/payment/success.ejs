@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%- include('../../partials/head') %>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body class="bg-gray-50 font-body flex items-center justify-center h-screen">
+
+    <div class="bg-white p-10 rounded-3xl shadow-2xl text-center max-w-lg mx-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-lime-400 to-teal-500"></div>
+        
+        <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">¡Pago Exitoso!</h1>
+        <p class="text-xl text-teal-600 font-bold mb-6">Bienvenido a Tutor IA Premium 🌟</p>
+        
+        <p class="text-gray-500 mb-8">
+            Tu cuenta ha sido actualizada correctamente. Ahora tienes acceso ilimitado a nuestra Inteligencia Artificial y todas las funciones avanzadas.
+        </p>
+
+        <a href="/app/dashboard" class="block w-full py-3 px-6 bg-teal-900 hover:bg-teal-800 text-white font-bold rounded-xl transition shadow-md">
+            Ir a mi Panel
+        </a>
+    </div>
+
+    <script>
+        // Efecto de Confeti al cargar
+        window.onload = function() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+
+              var particleCount = 50 * (timeLeft / duration);
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        };
+    </script>
+
+</body>
+</html>

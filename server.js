@@ -10,8 +10,10 @@ const viewRoutes = require('./src/routes/viewRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const groupRoutes = require('./src/routes/groupRoutes');
-// Importante: La ruta de IA
-const aiRoutes = require('./src/routes/aiRoutes'); 
+const aiRoutes = require('./src/routes/aiRoutes');
+const materialRoutes = require('./src/routes/materialRoutes');
+// Nueva ruta de pagos
+const paymentRoutes = require('./src/routes/paymentRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -28,17 +30,27 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// --- 2. REGISTRO DE RUTAS (El orden es vital) ---
+// Middleware global para pasar 'req' a todas las vistas
+app.use((req, res, next) => {
+    res.locals.req = req;
+    next();
+});
 
-// API y Admin primero
+// --- 2. REGISTRO DE RUTAS ---
+
+// API y Admin
 app.use('/api/auth', authRoutes);
 app.use('/admin', adminRoutes);
 
 // Funcionalidades Específicas
 app.use('/app/groups', groupRoutes);
-app.use('/tutor-ai', aiRoutes); // <--- Aquí conectamos el Chat IA
+app.use('/tutor-ai', aiRoutes);
+app.use('/app/materials', materialRoutes);
 
-// Vistas Generales (Al final, porque '/' atrapa todo lo demás)
+// Ruta de Precios y Pagos
+app.use('/pricing', paymentRoutes); // <-- AQUÍ ESTÁ LA NUEVA RUTA
+
+// Vistas Generales (Al final)
 app.use('/', viewRoutes);
 
 // Arrancar

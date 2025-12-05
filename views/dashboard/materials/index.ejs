@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%- include('../../partials/head') %>
+</head>
+<body class="bg-gray-50 font-body" x-data="{ showUploadModal: false, showReportModal: false, reportId: '', reportTitle: '' }">
+
+    <div class="flex h-screen overflow-hidden">
+        <%- include('../../partials/sidebar') %>
+
+        <div class="flex-1 flex flex-col lg:pl-64 h-full">
+            <div class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+                <a href="/app/dashboard">
+                    <img src="/img/fauna-assets/headers/Logo_tutoria.png" alt="Tutor IA" class="h-8">
+                </a>
+            </div>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+                <div class="max-w-6xl mx-auto">
+                    
+                    <% 
+                        const currentFilters = filters || {};
+                        const materialList = materials || [];
+                        const currentReq = req || { query: {} };
+                        const currentUser = user || {}; // Necesario para comparar IDs
+                    %>
+                    
+                    <!-- Encabezado -->
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Repositorio de Apuntes 📚</h1>
+                            <p class="text-gray-500">Comparte y descarga guías, resúmenes y pruebas pasadas.</p>
+                        </div>
+                        <button @click="showUploadModal = true" class="bg-teal-900 hover:bg-teal-800 text-white font-bold py-3 px-6 rounded-xl shadow-md transition flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            Subir Material
+                        </button>
+                    </div>
+
+                    <!-- Alertas -->
+                    <% if (currentReq.query.alert === 'success') { %>
+                        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm">
+                            <p class="font-bold">¡Éxito!</p>
+                            <p>Tu archivo se ha subido correctamente.</p>
+                        </div>
+                    <% } %>
+                    <% if (currentReq.query.alert === 'deleted') { %>
+                        <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-6 rounded shadow-sm">
+                            <p class="font-bold">Eliminado</p>
+                            <p>El archivo fue borrado exitosamente.</p>
+                        </div>
+                    <% } %>
+                    <% if (currentReq.query.alert === 'reported') { %>
+                        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-6 rounded shadow-sm">
+                            <p class="font-bold">Reporte Enviado</p>
+                            <p>Gracias por avisarnos. Revisaremos el contenido.</p>
+                        </div>
+                    <% } %>
+                    <% if (currentReq.query.error) { %>
+                        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">
+                            <p class="font-bold">Error</p>
+                            <p><%= decodeURIComponent(currentReq.query.error) %></p>
+                        </div>
+                    <% } %>
+
+                    <!-- Filtros -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-8">
+                        <form action="/app/materials" method="GET" class="flex flex-col md:flex-row gap-4">
+                            <div class="flex-grow relative">
+                                <svg class="w-5 h-5 absolute left-3 top-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                <input type="text" name="search" value="<%= currentFilters.search || '' %>" class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 outline-none" placeholder="Buscar por título...">
+                            </div>
+                            <div class="md:w-1/4">
+                                <select name="category" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 outline-none bg-white" onchange="this.form.submit()">
+                                    <option value="">Todas</option>
+                                    <option value="resumen" <%= currentFilters.category === 'resumen' ? 'selected' : '' %>>Resúmenes</option>
+                                    <option value="guia" <%= currentFilters.category === 'guia' ? 'selected' : '' %>>Guías</option>
+                                    <option value="prueba" <%= currentFilters.category === 'prueba' ? 'selected' : '' %>>Pruebas</option>
+                                    <option value="libro" <%= currentFilters.category === 'libro' ? 'selected' : '' %>>Libros</option>
+                                    <option value="otro" <%= currentFilters.category === 'otro' ? 'selected' : '' %>>Otros</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Grid -->
+                    <% if (materialList.length === 0) { %>
+                        <div class="text-center py-20 bg-white rounded-2xl border border-dashed border-gray-300">
+                            <p class="text-gray-500 text-lg">No hay materiales aún.</p>
+                        </div>
+                    <% } else { %>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <% materialList.forEach(function(file) { %>
+                                <% const uploaderName = file.profiles && file.profiles.first_name ? file.profiles.first_name : 'Anónimo'; %>
+                                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition group relative">
+                                    
+                                    <div class="flex items-start justify-between mb-4">
+                                        <div class="p-3 bg-teal-50 rounded-lg text-teal-600">
+                                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                                        </div>
+                                        
+                                        <!-- BOTONES DE ACCIÓN -->
+                                        <div class="flex gap-2">
+                                            <% if (currentUser.id === file.uploader_id) { %>
+                                                <!-- BOTÓN BORRAR (Solo dueño) -->
+                                                <form action="/app/materials/delete/<%= file.id %>" method="POST" onsubmit="return confirm('¿Estás seguro de borrar este archivo?');">
+                                                    <button type="submit" class="text-gray-400 hover:text-red-500 p-1 transition" title="Borrar archivo">
+                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                    </button>
+                                                </form>
+                                            <% } else { %>
+                                                <!-- BOTÓN REPORTAR (Otros usuarios) -->
+                                                <button @click="showReportModal = true; reportId = '<%= file.id %>'; reportTitle = '<%= file.title %>'" class="text-gray-400 hover:text-yellow-500 p-1 transition" title="Reportar contenido">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-8a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 7h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 10H19a2 2 0 012 2v9m-4 0h6m2-2h-.01"></path></svg>
+                                                </button>
+                                            <% } %>
+                                        </div>
+                                    </div>
+
+                                    <h3 class="font-bold text-gray-900 mb-1 truncate" title="<%= file.title %>"><%= file.title %></h3>
+                                    <div class="flex items-center text-xs text-gray-500 mb-4">
+                                        <span>Por: <%= uploaderName %></span>
+                                        <span class="mx-2">•</span>
+                                        <span><%= new Date(file.created_at).toLocaleDateString() %></span>
+                                    </div>
+                                    <a href="<%= file.url %>" target="_blank" class="block w-full text-center py-2 rounded-lg border border-teal-200 text-teal-700 font-bold hover:bg-teal-50 transition">
+                                        Descargar / Ver
+                                    </a>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } %>
+                </div>
+            </main>
+        </div>
+
+        <!-- MODAL UPLOAD -->
+        <div x-show="showUploadModal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm" x-transition.opacity>
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 relative" @click.away="showUploadModal = false">
+                <button @click="showUploadModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">&times;</button>
+                <h2 class="text-2xl font-bold text-teal-900 mb-6">Subir Nuevo Material</h2>
+                <form action="/app/materials/upload" method="POST" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Título</label>
+                        <input type="text" name="title" class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:border-teal-500 outline-none" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Categoría</label>
+                        <select name="category" class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:border-teal-500 outline-none bg-white">
+                            <option value="resumen">Resumen</option>
+                            <option value="guia">Guía</option>
+                            <option value="prueba">Prueba</option>
+                            <option value="libro">Libro</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Archivo</label>
+                        <input type="file" name="file" accept=".pdf, .png, .jpg" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100" required>
+                    </div>
+                    <div class="flex justify-end gap-3">
+                        <button type="button" @click="showUploadModal = false" class="px-4 py-2 text-gray-500">Cancelar</button>
+                        <button type="submit" class="bg-lime-400 hover:bg-lime-300 text-teal-900 font-bold py-2 px-6 rounded-xl shadow-md">Subir</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL REPORTAR -->
+        <div x-show="showReportModal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm" x-transition.opacity>
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 relative" @click.away="showReportModal = false">
+                <button @click="showReportModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">&times;</button>
+                
+                <h2 class="text-xl font-bold text-red-600 mb-2">Reportar Contenido</h2>
+                <p class="text-gray-500 text-sm mb-4">¿Por qué reportas "<span x-text="reportTitle" class="font-bold"></span>"?</p>
+                
+                <!-- El action cambia dinámicamente con AlpineJS -->
+                <form :action="'/app/materials/report/' + reportId" method="POST">
+                    <div class="mb-4">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Motivo</label>
+                        <select name="reason" class="w-full px-4 py-2 rounded-xl border border-gray-300 focus:border-red-500 outline-none bg-white" required>
+                            <option value="inapropiado">Contenido Inapropiado</option>
+                            <option value="spam">Spam / Publicidad</option>
+                            <option value="derechos">Derechos de Autor</option>
+                            <option value="calidad">Mala Calidad / Archivo Roto</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex justify-end gap-3">
+                        <button type="button" @click="showReportModal = false" class="px-4 py-2 text-gray-500">Cancelar</button>
+                        <button type="submit" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-xl shadow-md">Enviar Reporte</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
