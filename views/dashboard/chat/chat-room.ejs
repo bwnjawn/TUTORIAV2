@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%- include('../../partials/head') %>
+    <!-- Script para bajar el scroll al último mensaje automáticamente -->
+    <script>
+        function scrollToBottom() {
+            const chatContainer = document.getElementById('chat-container');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        window.onload = scrollToBottom;
+    </script>
+</head>
+<body class="bg-gray-50 font-body h-screen flex flex-col overflow-hidden">
+
+    <div class="flex h-full">
+        <!-- Sidebar (Oculto en móviles cuando estamos en el chat) -->
+        <div class="hidden lg:block">
+            <%- include('../../partials/sidebar') %>
+        </div>
+
+        <!-- Área del Chat -->
+        <div class="flex-1 flex flex-col lg:pl-64 h-full relative">
+            
+            <!-- Header del Chat -->
+            <div class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between shadow-sm z-10">
+                <div class="flex items-center">
+                    <a href="/app/dashboard" class="lg:hidden mr-4 text-gray-500 hover:text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </a>
+                    
+                    <!-- Avatar del otro usuario -->
+                    <div class="relative">
+                        <% if (otherUser.avatar_url) { %>
+                            <img class="h-10 w-10 rounded-full object-cover border border-gray-100" src="<%= otherUser.avatar_url %>" alt="">
+                        <% } else { %>
+                            <div class="h-10 w-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm border border-indigo-200">
+                                <%= otherUser.first_name ? otherUser.first_name.charAt(0).toUpperCase() : 'U' %>
+                            </div>
+                        <% } %>
+                        <span class="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-green-400 ring-2 ring-white"></span>
+                    </div>
+                    
+                    <div class="ml-3">
+                        <h3 class="text-lg font-bold text-gray-900 leading-none">
+                            <%= otherUser.first_name %> <%= otherUser.last_name_1 %>
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-1">En línea</p>
+                    </div>
+                </div>
+                
+                <!-- Botón de Opciones (Simulado) -->
+                <button class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
+                </button>
+            </div>
+
+            <!-- Contenedor de Mensajes (Scrollable) -->
+            <div id="chat-container" class="flex-1 overflow-y-auto p-6 bg-gray-50 space-y-6">
+                
+                <!-- Mensaje de inicio -->
+                <div class="text-center text-xs text-gray-400 my-4">
+                    <span>Inicio de la conversación</span>
+                </div>
+
+                <% if (messages.length === 0) { %>
+                    <div class="text-center py-10">
+                        <p class="text-gray-400 italic">No hay mensajes aún. ¡Saluda!</p>
+                    </div>
+                <% } %>
+
+                <% messages.forEach(msg => { %>
+                    <!-- Lógica: ¿Es mío o del otro? -->
+                    <% const isMe = msg.sender_id === user.id; %>
+                    
+                    <div class="flex w-full <%= isMe ? 'justify-end' : 'justify-start' %>">
+                        <div class="flex max-w-[80%] md:max-w-[70%] <%= isMe ? 'flex-row-reverse' : 'flex-row' %>">
+                            
+                            <!-- Burbuja del Mensaje -->
+                            <div class="px-4 py-2 rounded-2xl shadow-sm text-sm 
+                                <%= isMe ? 'bg-teal-900 text-white rounded-br-none' : 'bg-white text-gray-800 rounded-bl-none border border-gray-100' %>">
+                                <p><%= msg.content %></p>
+                                <div class="text-[10px] opacity-70 mt-1 text-right">
+                                    <%= new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                <% }) %>
+
+            </div>
+
+            <!-- Área de Input -->
+            <div class="bg-white border-t border-gray-200 p-4">
+                <form action="/app/chat/<%= chatId %>/send" method="POST" class="flex items-center gap-2 max-w-4xl mx-auto">
+                    <!-- Botón Adjuntar (Visual) -->
+                    <button type="button" class="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                    </button>
+
+                    <input type="text" name="content" autocomplete="off" 
+                           class="flex-1 bg-gray-100 border-0 text-gray-800 rounded-full px-5 py-3 focus:ring-2 focus:ring-teal-500 focus:bg-white transition placeholder-gray-400 outline-none" 
+                           placeholder="Escribe un mensaje..." required>
+                    
+                    <button type="submit" class="p-3 bg-lime-400 hover:bg-lime-300 text-teal-900 rounded-full shadow-md transition transform hover:scale-105">
+                        <svg class="w-5 h-5 translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

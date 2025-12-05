@@ -1,43 +1,40 @@
 const express = require('express');
 const router = express.Router();
 
-// 1. Importación de Controladores
+// Importación de Controladores
 const viewController = require('../controllers/viewController');
 const tutorController = require('../controllers/tutorController');
 const classController = require('../controllers/classController');
 const marketplaceController = require('../controllers/marketplaceController');
 
-// 2. Importación de Middleware de Seguridad
+// Middleware de Seguridad
 const { isAuthenticated } = require('../middlewares/authMiddleware');
 
-// --- RUTAS PÚBLICAS (Accesibles para todos) ---
+// --- RUTAS PÚBLICAS ---
 router.get('/', viewController.renderLanding);
 router.get('/login', viewController.renderLogin);
 router.get('/register', viewController.renderRegister);
-
-// Marketplace Público (Buscador de clases)
 router.get('/marketplace', marketplaceController.renderMarketplace);
 
-
-// --- RUTAS PRIVADAS (Requieren estar logueado) ---
-
-// Dashboard Principal (Vista de inicio del usuario)
+// --- RUTAS PRIVADAS ---
 router.get('/app/dashboard', isAuthenticated, viewController.renderDashboard);
 
-// Gestión de Perfil Tutor (Para estudiantes que quieren enseñar)
+// Perfil Tutor
 router.get('/app/be-tutor', isAuthenticated, tutorController.renderBeTutor);
 router.post('/app/be-tutor', isAuthenticated, tutorController.applyForTutor);
 
-// Gestión de Clases (Para tutores aprobados)
-router.get('/app/my-classes', isAuthenticated, classController.renderMyClasses);        // Ver lista
-router.get('/app/my-classes/create', isAuthenticated, classController.renderCreateClass); // Ver formulario
-router.post('/app/my-classes/create', isAuthenticated, classController.createClass);      // Guardar clase
+// Clases
+router.get('/app/my-classes', isAuthenticated, classController.renderMyClasses);
+router.get('/app/my-classes/create', isAuthenticated, classController.renderCreateClass);
+router.post('/app/my-classes/create', isAuthenticated, classController.createClass);
 
+// Redirección Grupos
+router.get('/groups', (req, res) => res.redirect('/app/groups'));
 
-// --- RUTAS DE MENÚ (Placeholders / En construcción) ---
-// Estas rutas muestran la página "Próximamente" por ahora
-router.get('/groups', viewController.renderPlaceholder);
-router.get('/tutor-ai', viewController.renderPlaceholder);
+// --- ELIMINAMOS LA LÍNEA DE TUTOR-AI DE AQUÍ ---
+// router.get('/tutor-ai', ...) <--- ESTO ESTABA ROBANDO LA RUTA
+
+// Placeholders restantes
 router.get('/materiales', viewController.renderPlaceholder);
 router.get('/pricing', viewController.renderPlaceholder);
 

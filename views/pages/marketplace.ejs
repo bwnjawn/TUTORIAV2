@@ -20,15 +20,16 @@
             <form action="/marketplace" method="GET" class="max-w-2xl mx-auto flex flex-col md:flex-row gap-4 bg-white p-4 rounded-2xl shadow-lg border border-gray-100">
                 <div class="flex-grow relative">
                     <svg class="w-5 h-5 absolute left-3 top-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <input type="text" name="subject" value="<%= filters && filters.subject ? filters.subject : '' %>" 
+                    <!-- El value mantiene lo que el usuario escribió -->
+                    <input type="text" name="subject" value="<%= typeof filters !== 'undefined' && filters.subject ? filters.subject : '' %>" 
                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 outline-none" 
                            placeholder="¿Qué quieres aprender? (Ej. Cálculo, Python)">
                 </div>
                 <div class="md:w-1/4">
                     <select name="modality" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 outline-none bg-white">
                         <option value="">Todas</option>
-                        <option value="online" <%= filters && filters.modality === 'online' ? 'selected' : '' %>>Online</option>
-                        <option value="presencial" <%= filters && filters.modality === 'presencial' ? 'selected' : '' %>>Presencial</option>
+                        <option value="online" <%= typeof filters !== 'undefined' && filters.modality === 'online' ? 'selected' : '' %>>Online</option>
+                        <option value="presencial" <%= typeof filters !== 'undefined' && filters.modality === 'presencial' ? 'selected' : '' %>>Presencial</option>
                     </select>
                 </div>
                 <button type="submit" class="bg-lime-400 hover:bg-lime-300 text-teal-900 font-bold py-3 px-8 rounded-xl transition shadow-md">
@@ -37,6 +38,13 @@
             </form>
         </div>
 
+        <!-- Mensaje de Error (si hubo problema iniciando chat con uno mismo) -->
+        <% if (typeof error !== 'undefined' && error === 'self_chat') { %>
+            <div class="max-w-2xl mx-auto bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-8 text-center rounded-r">
+                <p>No puedes iniciar un chat contigo mismo 😉</p>
+            </div>
+        <% } %>
+
         <!-- Resultados -->
         <% if (classes.length === 0) { %>
             <div class="text-center py-20">
@@ -44,7 +52,7 @@
                     <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <h3 class="text-xl font-bold text-gray-700">No encontramos resultados</h3>
-                <p class="text-gray-500">Intenta con otros términos o "Todas".</p>
+                <p class="text-gray-500">Intenta con otros términos o selecciona "Todas".</p>
                 <a href="/marketplace" class="text-teal-600 font-bold hover:underline mt-2 inline-block">Limpiar filtros</a>
             </div>
         <% } else { %>
@@ -57,7 +65,7 @@
                             <div class="absolute top-0 right-0 w-24 h-24 bg-lime-100 rounded-bl-full -mr-10 -mt-10 opacity-50 group-hover:scale-110 transition-transform"></div>
                             
                             <div class="flex justify-between items-start relative z-10">
-                                <span class="inline-block px-3 py-1 text-xs font-bold text-teal-700 bg-teal-50 rounded-full border border-teal-100 uppercase tracking-wide">
+                                <span class="inline-block px-3 py-1 text-xs font-bold text-teal-700 bg-teal-50 rounded-full border border-teal-100 uppercase tracking-wide truncate max-w-[60%]">
                                     <%= c.subject %>
                                 </span>
                                 <div class="text-right">
@@ -65,7 +73,7 @@
                                     <span class="text-xs text-gray-400">/ hora</span>
                                 </div>
                             </div>
-                            <h3 class="mt-4 text-xl font-bold text-gray-800 leading-tight group-hover:text-teal-700 transition-colors">
+                            <h3 class="mt-4 text-xl font-bold text-gray-800 leading-tight group-hover:text-teal-700 transition-colors line-clamp-2 min-h-[3.5rem]">
                                 <%= c.title %>
                             </h3>
                         </div>
@@ -78,31 +86,39 @@
                             <div class="flex items-center mt-auto pt-4 border-t border-gray-50">
                                 <!-- AVATAR O INICIAL -->
                                 <div class="flex-shrink-0 mr-3">
-                                    <% if (c.profiles.avatar_url) { %>
+                                    <% if (c.profiles && c.profiles.avatar_url) { %>
                                         <img class="h-10 w-10 rounded-full object-cover border border-gray-200" src="<%= c.profiles.avatar_url %>" alt="">
                                     <% } else { %>
                                         <div class="h-10 w-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm border border-indigo-200">
-                                            <%= c.profiles.first_name ? c.profiles.first_name.charAt(0) : 'T' %>
+                                            <%= (c.profiles && c.profiles.first_name) ? c.profiles.first_name.charAt(0).toUpperCase() : 'T' %>
                                         </div>
                                     <% } %>
                                 </div>
                                 <div>
                                     <p class="text-sm font-bold text-gray-900">
-                                        <%= c.profiles.first_name %> <%= c.profiles.last_name_1 %>
+                                        <%= c.profiles ? (c.profiles.first_name + ' ' + (c.profiles.last_name_1 || '')) : 'Tutor' %>
                                     </p>
                                     <p class="text-xs text-gray-500 flex items-center">
                                         <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
-                                        Nuevo Tutor
+                                        <%= c.profiles && c.profiles.role === 'tutor' ? 'Tutor Verificado' : 'Nuevo Tutor' %>
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Botón de Acción -->
+                        <!-- LÓGICA DE CONTACTO (INTEGRACIÓN CHAT) -->
                         <div class="px-6 pb-6">
-                            <a href="#" class="block w-full py-3 px-4 bg-gray-900 hover:bg-lime-400 hover:text-teal-900 text-white text-center font-bold rounded-xl transition-all duration-200">
-                                Contactar
-                            </a>
+                            <% if (typeof user !== 'undefined' && user) { %>
+                                <!-- Si está logueado, inicia chat llamando al controlador -->
+                                <a href="/app/chat/start/<%= c.tutor_id %>" class="block w-full py-3 px-4 bg-gray-900 hover:bg-lime-400 hover:text-teal-900 text-white text-center font-bold rounded-xl transition-all duration-200 shadow-md">
+                                    Contactar
+                                </a>
+                            <% } else { %>
+                                <!-- Si NO está logueado, manda al login -->
+                                <a href="/login" class="block w-full py-3 px-4 bg-gray-200 hover:bg-gray-300 text-gray-700 text-center font-bold rounded-xl transition-all duration-200">
+                                    Inicia sesión para contactar
+                                </a>
+                            <% } %>
                         </div>
 
                     </div>

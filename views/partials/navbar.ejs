@@ -5,7 +5,6 @@
       <!-- 1. Logo (Izquierda) -->
       <div class="w-auto flex-shrink-0">
         <a href="/">
-          <!-- Logo más grande: h-12 en móviles, h-16 en desktop -->
           <img src="/img/fauna-assets/headers/Logo_tutoria.png" alt="Tutor IA" class="h-16 md:h-48 object-contain" 
                onerror="this.onerror=null; this.src='/img/logo-white.svg';">
         </a>
@@ -21,11 +20,13 @@
               </a>
             </li>
             <li>
-              <a class="text-base font-medium text-white hover:text-lime-300 transition duration-200" href="/groups">
+              <!-- CAMBIO AQUÍ: Apunta a /app/groups -->
+              <a class="text-base font-medium text-white hover:text-lime-300 transition duration-200" href="/app/groups">
                 Grupos
               </a>
             </li>
             <li>
+              <!-- CAMBIO AQUÍ: Apunta a /tutor-ai (Chat IA) -->
               <a class="text-base font-medium text-white hover:text-lime-300 transition duration-200" href="/tutor-ai">
                 Tutor IA
               </a>
@@ -46,6 +47,9 @@
 
       <!-- 3. Botones (Derecha) - Solo Desktop -->
       <div class="hidden lg:flex w-auto flex-shrink-0 gap-4">
+        <!-- Lógica simple: Si hay cookie, mostrar "Ir al Panel", si no, "Ingresar" -->
+        <!-- Nota: Para hacer esto dinámico 100% real necesitaríamos pasar 'user' a la vista landing, 
+             pero por ahora dejamos los botones estáticos de acceso -->
         <a href="/login" class="px-4 py-2 text-white font-medium hover:text-lime-300 transition duration-200">
           Ingresar
         </a>
@@ -85,7 +89,8 @@
       
       <ul class="flex flex-col gap-6">
         <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/marketplace">Ayudantías</a></li>
-        <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/groups">Grupos</a></li>
+        <!-- CAMBIO AQUÍ TAMBIÉN -->
+        <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/app/groups">Grupos</a></li>
         <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/tutor-ai">Chat IA</a></li>
         <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/materiales">Materiales</a></li>
         <li><a class="block text-lg font-medium text-white hover:text-lime-400" href="/pricing">Planes</a></li>

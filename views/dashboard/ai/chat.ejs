@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%- include('../../partials/head') %>
+    
+    <!-- Fuente Inter para un look más moderno y limpio -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Librerías Externas -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+
+        /* ==========================================================
+           ESTILO GENERAL CHAT (TIPOGRAFÍA)
+           ========================================================== */
+
+        .prose {
+            font-family: 'Inter', system-ui, sans-serif;
+            font-size: 1.07rem;
+            line-height: 1.85;
+            text-align: justify;
+            color: #374151;
+        }
+
+
+        /* ==========================================================
+           TÍTULOS ESTILO CHATGPT
+           ========================================================== */
+        .prose h1, .prose h2, .prose h3, .prose h4 {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+            color: #0f4a47;
+        }
+
+        .prose h1 {
+            font-size: 2rem;
+            margin-top: 2.2em;
+            margin-bottom: 1.2em;
+            border-bottom: 2px solid #c7f7ef;
+            padding-bottom: 0.4em;
+        }
+        .prose h1:first-child { margin-top: 0.5em; }
+
+        .prose h2 {
+            font-size: 1.55rem;
+            margin-top: 1.9em;
+            margin-bottom: 0.9em;
+        }
+
+        .prose h3 {
+            font-size: 1.32rem;
+            margin-top: 1.7em;
+            margin-bottom: 0.8em;
+        }
+
+
+        /* ==========================================================
+           PÁRRAFOS Y LISTAS
+           ========================================================== */
+
+        .prose p { margin-bottom: 1.55em; }
+
+        .prose ul, .prose ol {
+            padding-left: 1.7em;
+            margin-top: 0.4em;
+            margin-bottom: 1.5em;
+        }
+
+        .prose li {
+            margin-bottom: .55em;
+        }
+
+
+        /* ==========================================================
+           CÓDIGO
+           ========================================================== */
+
+        .prose code {
+            background-color: #f0fdf4;
+            border: 1px solid #dcfce7;
+            padding: .2em .45em;
+            border-radius: .35rem;
+            font-size: .95em;
+            color: #15803d;
+            font-family: ui-monospace, monospace;
+        }
+
+        .prose pre {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 1.3em 1.5em;
+            border-radius: .75rem;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin: 2em 0;
+            overflow-x: auto;
+            border: 1px solid #334155;
+        }
+
+        .prose pre code {
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+
+        /* ==========================================================
+           BLOCKQUOTE
+           ========================================================== */
+
+        .prose blockquote {
+            border-left: 4px solid #14b8a6;
+            padding-left: 1.2em;
+            margin: 1.8em 0;
+            background: #f0fdfa;
+            border-radius: 0 .4rem .4rem 0;
+            font-style: italic;
+            color: #4b5563;
+        }
+
+
+        /* ==========================================================
+           MENSAJE DEL USUARIO OSCURO
+           ========================================================== */
+        .bg-teal-900.prose {
+            color: #ecfdf5 !important;
+        }
+
+        .bg-teal-900.prose code {
+            background: rgba(255,255,255,0.1);
+            color: #bef264;
+        }
+
+        .bg-teal-900.prose h1,
+        .bg-teal-900.prose h2,
+        .bg-teal-900.prose h3 {
+            color: #ffffff !important;
+        }
+
+
+        /* ==========================================================
+           ECUACIONES KATEX — CAJA ELEGANTE + NUMERACIÓN
+           ========================================================== */
+
+        /* Tamaño general aumentado */
+        .katex {
+            font-size: 1.28em !important;
+        }
+
+        /* Caja elegante con numeración */
+        .katex-display {
+            display: flex !important;
+            justify-content: center;
+            align-items: center;
+            gap: 1.2em;
+
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 1.4em 1.8em;
+            border-radius: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+
+            margin-top: 2.8em !important;
+            margin-bottom: 2.8em !important;
+
+            width: fit-content;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+
+        .katex-display .katex {
+            line-height: 2 !important;
+        }
+
+        /* Numeración automática */
+        #ai-chat-box { counter-reset: eqnum; }
+
+        .katex-display::after {
+            counter-increment: eqnum;
+            content: "(" counter(eqnum) ")";
+            font-family: "Inter", sans-serif;
+            font-size: 0.9rem;
+            color: #475569;
+            font-weight: 600;
+            user-select: none;
+        }
+
+    </style>
+</head>
+
+<body class="bg-gray-50 h-screen flex flex-col overflow-hidden">
+
+    <!-- ==========================================================
+         NAVBAR
+         ========================================================== -->
+    <nav class="bg-white border-b border-gray-200 px-4 py-3 flex justify-between items-center shadow-sm">
+        <!-- ... SIN CAMBIOS ... -->
+        <div class="flex items-center">
+            <a href="/app/dashboard" class="mr-4 text-gray-500 hover:text-teal-700 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </a>
+
+            <div class="flex items-center">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-lime-400 to-teal-500 flex items-center justify-center text-white font-bold mr-3 shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-gray-900 text-lg leading-tight">Tutor IA</h1>
+                    <p class="text-xs text-gray-500 flex items-center">
+                        <span class="w-2 h-2 bg-green-500 rounded-full mr-1 animate-pulse"></span> En línea
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-100 px-3 py-1 rounded-full border border-gray-200 flex items-center">
+            <svg class="w-4 h-4 text-teal-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+
+            <span class="text-sm font-bold text-gray-700">
+                <%= user.is_premium ? '∞' : user.daily_ai_credits %>
+                <span class="text-gray-400 font-normal text-xs">créditos</span>
+            </span>
+        </div>
+    </nav>
+
+    <!-- ==========================================================
+         CONTENEDOR DEL CHAT
+         ========================================================== -->
+    <div class="flex flex-1 overflow-hidden">
+
+        <main class="flex-1 flex flex-col relative bg-gray-50">
+
+            <div id="ai-chat-box" class="flex-1 overflow-y-auto p-4 space-y-8">
+
+                <!-- FECHA -->
+                <div class="text-center py-4">
+                    <p class="text-gray-400 text-xs bg-white inline-block px-3 py-1 rounded-full shadow-sm border border-gray-100">
+                        <%= new Date().toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' }) %>
+                    </p>
+                </div>
+
+                <!-- MENSAJE INICIAL -->
+                <% if (messages.length === 0) { %>
+                    <!-- ... SIN CAMBIOS ... -->
+                <% } %>
+
+                <!-- MENSAJES -->
+                <% messages.forEach(msg => { %>
+
+                <% const isUser = msg.role === 'user'; %>
+
+                <div class="flex <%= isUser ? 'justify-end' : 'justify-start' %> w-full">
+
+                    <% if (!isUser) { %>
+                        <div class="flex-shrink-0 mr-3 mt-1">
+                            <div class="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center shadow-sm">
+                                <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+                    <% } %>
+
+                    <div class="max-w-[95%] sm:max-w-[85%] lg:max-w-[75%] relative">
+
+                        <% if (!isUser) { %>
+                            <p class="text-[10px] text-gray-400 mb-1 ml-1 font-bold uppercase">Tutor IA</p>
+                        <% } %>
+
+                        <div class="markdown-content px-7 py-5 rounded-2xl shadow border 
+                            <%= isUser ? 'bg-teal-900 text-white border-teal-800 rounded-tr-none' : 
+                                        'bg-white text-gray-800 border-gray-100 rounded-tl-none' %>">
+
+                            <%= msg.content %>
+
+                        </div>
+                    </div>
+                </div>
+
+                <% }) %>
+
+            </div>
+
+            <!-- ==========================================================
+                 INPUT
+                 ========================================================== -->
+
+            <div class="bg-white border-t border-gray-200 p-4">
+                <!-- ... SIN CAMBIOS ... -->
+                <div class="max-w-4xl mx-auto">
+                    
+                    <form action="/tutor-ai/message" method="POST" class="relative shadow-lg rounded-2xl" onsubmit="return validateForm()">
+                        <input id="promptInput" type="text" name="message" autocomplete="off"
+                            placeholder="Escribe tu duda aquí..."
+                            class="w-full bg-white text-gray-900 rounded-2xl pl-6 pr-14 py-4 ring-1 ring-gray-200 focus:ring-2 focus:ring-teal-500 transition"
+                            required
+                            <%= (!user.is_premium && user.daily_ai_credits <= 0) ? 'disabled' : '' %>>
+                        
+                        <button type="submit" id="sendBtn"
+                                class="absolute right-2 top-2 bottom-2 bg-teal-900 hover:bg-teal-800 text-white rounded-xl px-4 shadow-md transition">
+
+                            <svg class="w-5 h-5 transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ==========================================================
+         JS — MARKDOWN + KATEX
+         ========================================================== -->
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function() {
+
+            marked.setOptions({
+                breaks: true,
+                gfm: true
+            });
+
+            const messages = document.querySelectorAll('.markdown-content');
+
+            messages.forEach(msg => {
+                const rawContent = msg.innerHTML.trim();
+
+                const txt = document.createElement("textarea");
+                txt.innerHTML = rawContent;
+                const decoded = txt.value;
+
+                msg.innerHTML = marked.parse(decoded);
+                msg.classList.add("prose");
+            });
+
+            renderMathInElement(document.getElementById("ai-chat-box"), {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false },
+                    { left: "\\(", right: "\\)", display: false },
+                    { left: "\\[", right: "\\]", display: true }
+                ],
+                throwOnError: false
+            });
+
+            document.getElementById("ai-chat-box").scrollTop =
+                document.getElementById("ai-chat-box").scrollHeight;
+        });
+
+        function validateForm() {
+            const btn = document.getElementById('sendBtn');
+            btn.disabled = true;
+            btn.innerHTML = `
+                <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            `;
+            return true;
+        }
+
+    </script>
+
+</body>
+</html>

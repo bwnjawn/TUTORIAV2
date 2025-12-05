@@ -1,56 +1,67 @@
 const supabase = require('../config/supabaseClient');
 
-// Verifica si está logueado
+// 1. Autenticación Estricta (Para rutas privadas /app/*)
+// Si no hay usuario, TE ECHA al login.
 const isAuthenticated = async (req, res, next) => {
     const token = req.cookies.access_token;
 
     if (!token) {
-        console.log("AuthMiddleware: No hay token, redirigiendo a login.");
         return res.redirect('/login');
     }
 
     const { data: { user }, error } = await supabase.auth.getUser(token);
 
     if (error || !user) {
-        console.log("AuthMiddleware: Token inválido o usuario no encontrado en Auth.");
         res.clearCookie('access_token');
         res.clearCookie('refresh_token');
         return res.redirect('/login');
     }
 
-    // Obtenemos el perfil completo desde la tabla 'profiles'
-    // IMPORTANTE: Aquí es donde buscamos el rol actualizado
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user.id)
         .single();
 
-    if (profileError || !profile) {
-        console.log("AuthMiddleware: Error al buscar perfil en DB.", profileError);
-        // Si no hay perfil, usamos los datos básicos de Auth (fallback)
-        req.user = user;
-    } else {
-        // Combinamos datos
-        req.user = { ...user, ...profile };
-    }
-    
+    req.user = { ...user, ...profile };
     next();
 };
 
-// --- Verifica si es Admin ---
-const isAdmin = (req, res, next) => {
-    console.log("IsAdmin Check:", {
-        email: req.user.email,
-        role_in_object: req.user.role // ¿Qué rol está viendo el código aquí?     
-    });
+// 2. Autenticación Opcional (Para rutas públicas como Marketplace)
+// Si hay usuario lo carga, si no, deja pasar como anónimo. NO REDIRIGE.
+const optionalAuth = async (req, res, next) => {
+    const token = req.cookies.access_token;
 
+    if (!token) {
+        req.user = null; // No hay usuario, seguimos como invitado
+        return next();
+    }
+
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+
+    if (error || !user) {
+        req.user = null; // Token inválido, seguimos como invitado
+        return next();
+    }
+
+    // Si el token es válido, buscamos el perfil
+    const { data: profile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+    // Guardamos el usuario encontrado
+    req.user = { ...user, ...profile };
+    next();
+};
+
+// 3. Verificación de Admin
+const isAdmin = (req, res, next) => {
     if (req.user && req.user.role === 'admin') {
         return next();
     }
-    
-    console.log("Acceso denegado: El usuario NO es admin. Redirigiendo al dashboard.");
     return res.redirect('/app/dashboard');
 };
 
-module.exports = { isAuthenticated, isAdmin };
+module.exports = { isAuthenticated, optionalAuth, isAdmin };
