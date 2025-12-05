@@ -2,9 +2,40 @@
 <html lang="es">
 <head>
     <%- include('../../partials/head') %>
-    <!-- Script para bajar el scroll automáticamente -->
+    <!-- Librería para convertir Markdown a HTML -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        /* Estilos para las respuestas de la IA (Tipografía rica) */
+        .prose h1, .prose h2, .prose h3 { color: #115e59; font-weight: 800; margin-top: 1em; margin-bottom: 0.5em; line-height: 1.2; }
+        .prose h1 { font-size: 1.5rem; }
+        .prose h2 { font-size: 1.25rem; }
+        .prose h3 { font-size: 1.1rem; }
+        .prose p { margin-bottom: 0.8em; line-height: 1.6; }
+        .prose ul { list-style-type: disc; padding-left: 1.2em; margin-bottom: 0.8em; }
+        .prose ol { list-style-type: decimal; padding-left: 1.2em; margin-bottom: 0.8em; }
+        .prose li { margin-bottom: 0.3em; }
+        .prose strong { color: #0f766e; font-weight: 700; }
+        .prose code { background-color: rgba(0,0,0,0.05); padding: 0.2em 0.4em; border-radius: 0.25em; font-family: monospace; font-size: 0.9em; color: #d946ef; }
+        .prose pre { background-color: #1e293b; color: #f8fafc; padding: 1em; border-radius: 0.5em; overflow-x: auto; margin-bottom: 1em; }
+        .prose pre code { background-color: transparent; color: inherit; padding: 0; }
+        .prose blockquote { border-left: 4px solid #14b8a6; padding-left: 1em; font-style: italic; color: #4b5563; margin-bottom: 1em; }
+    </style>
+
     <script>
         document.addEventListener("DOMContentLoaded", function() {
+            // 1. Configurar Markdown
+            marked.setOptions({ breaks: true, gfm: true });
+
+            // 2. Buscar todos los mensajes de la IA y convertirlos
+            const aiMessages = document.querySelectorAll('.ai-markdown-content');
+            aiMessages.forEach(el => {
+                const rawMarkdown = el.innerText; // Obtener texto crudo (con ###, **)
+                el.innerHTML = marked.parse(rawMarkdown); // Convertir a HTML
+                el.classList.remove('hidden'); // Mostrar una vez renderizado
+            });
+
+            // 3. Scroll al fondo
             const chatContainer = document.getElementById('chat-container');
             chatContainer.scrollTop = chatContainer.scrollHeight;
         });
@@ -12,7 +43,7 @@
 </head>
 <body class="bg-gray-50 font-body h-screen overflow-hidden flex flex-col">
 
-    <!-- Navbar simple para Chat (Móvil y Desktop) -->
+    <!-- Navbar -->
     <nav class="bg-white border-b border-gray-200 px-4 py-3 flex justify-between items-center z-20 flex-shrink-0">
         <div class="flex items-center">
             <a href="/app/groups" class="mr-4 text-gray-500 hover:text-teal-700">
@@ -25,8 +56,6 @@
                 </p>
             </div>
         </div>
-        
-        <!-- Botón de Info del Grupo (Opcional para futuro) -->
         <button class="text-teal-600 hover:bg-teal-50 p-2 rounded-full">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
         </button>
@@ -34,86 +63,112 @@
 
     <div class="flex flex-1 overflow-hidden">
         
-        <!-- Sidebar (Solo Desktop - Lista de Miembros Placeholder) -->
+        <!-- Sidebar Desktop -->
         <aside class="hidden lg:block w-64 bg-white border-r border-gray-200 p-4 overflow-y-auto">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Comandos IA</h3>
-            <div class="bg-teal-50 p-3 rounded-lg text-sm text-teal-800 mb-6 border border-teal-100">
-                <p class="font-bold mb-1">🤖 Asistente Tutor IA</p>
-                <p>Próximamente podrás invocarme escribiendo <code class="bg-white px-1 rounded">/bot</code> para resolver dudas.</p>
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Tutor IA</h3>
+            <div class="bg-gradient-to-br from-teal-50 to-emerald-50 p-4 rounded-xl text-sm text-teal-900 mb-6 border border-teal-100 shadow-sm">
+                <p class="font-bold mb-2 flex items-center">
+                    <span class="text-xl mr-2">🤖</span> Estoy activo
+                </p>
+                <p class="text-teal-700 text-xs leading-relaxed">
+                    Usa <code class="bg-white px-1 rounded border border-teal-200 font-mono">/bot</code> para invocarme. Puedo leer el contexto del chat para ayudarte mejor.
+                </p>
             </div>
             
             <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Descripción</h3>
             <p class="text-sm text-gray-600 mb-6"><%= group.description || "Sin descripción." %></p>
         </aside>
 
-        <!-- Área Principal del Chat -->
+        <!-- Área Principal -->
         <main class="flex-1 flex flex-col relative bg-gray-50">
             
-            <!-- Mensajes -->
-            <div id="chat-container" class="flex-1 overflow-y-auto p-4 space-y-4">
-                
+            <div id="chat-container" class="flex-1 overflow-y-auto p-4 space-y-6">
                 <% if (messages.length === 0) { %>
-                    <div class="text-center py-10 text-gray-400">
-                        <p>No hay mensajes aún. ¡Di hola! 👋</p>
+                    <div class="text-center py-12 text-gray-400">
+                        <div class="inline-block p-4 rounded-full bg-gray-100 mb-3">👋</div>
+                        <p>¡El chat está vacío! Rompe el hielo.</p>
                     </div>
                 <% } %>
 
                 <% messages.forEach(msg => { %>
                     <% const isMe = msg.user_id === user.id; %>
+                    <% const isAI = msg.is_ai_response; %>
                     
-                    <div class="flex <%= isMe ? 'justify-end' : 'justify-start' %> mb-2">
+                    <div class="flex w-full <%= isMe ? 'justify-end' : 'justify-start' %> group">
+                        
+                        <!-- Avatar (Solo si no soy yo) -->
                         <% if (!isMe) { %>
-                            <!-- Avatar del otro usuario -->
-                            <div class="flex-shrink-0 mr-3">
-                                <% if (msg.profiles && msg.profiles.avatar_url) { %>
-                                    <img class="h-8 w-8 rounded-full object-cover" src="<%= msg.profiles.avatar_url %>" alt="">
+                            <div class="flex-shrink-0 mr-3 mt-1">
+                                <% if (isAI) { %>
+                                    <div class="h-9 w-9 rounded-full bg-gradient-to-tr from-lime-400 to-teal-600 flex items-center justify-center text-white shadow-md border-2 border-white">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                    </div>
+                                <% } else if (msg.profiles && msg.profiles.avatar_url) { %>
+                                    <img class="h-9 w-9 rounded-full object-cover border border-gray-200" src="<%= msg.profiles.avatar_url %>" alt="">
                                 <% } else { %>
-                                    <div class="h-8 w-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                                    <div class="h-9 w-9 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-bold border border-indigo-200">
                                         <%= msg.profiles ? msg.profiles.first_name.charAt(0) : '?' %>
                                     </div>
                                 <% } %>
                             </div>
                         <% } %>
 
-                        <div class="max-w-[75%] lg:max-w-[60%]">
+                        <!-- Burbuja del Mensaje -->
+                        <div class="max-w-[85%] lg:max-w-[75%] relative">
+                            
+                            <!-- Nombre (Solo si no soy yo) -->
                             <% if (!isMe) { %>
-                                <p class="text-xs text-gray-500 mb-1 ml-1"><%= msg.profiles ? msg.profiles.first_name : 'Usuario' %></p>
+                                <div class="flex items-center mb-1 ml-1">
+                                    <span class="text-xs font-bold <%= isAI ? 'text-teal-700' : 'text-gray-600' %>">
+                                        <%= isAI ? 'Tutor IA' : (msg.profiles ? msg.profiles.first_name : 'Usuario') %>
+                                    </span>
+                                    <% if (isAI) { %>
+                                        <span class="ml-2 px-1.5 py-0.5 bg-lime-100 text-teal-800 text-[9px] font-extrabold uppercase rounded-full tracking-wider border border-lime-200">BOT</span>
+                                    <% } %>
+                                </div>
                             <% } %>
                             
-                            <div class="px-4 py-2 rounded-2xl shadow-sm text-sm leading-relaxed 
-                                <%= isMe ? 'bg-teal-600 text-white rounded-tr-none' : 'bg-white text-gray-800 border border-gray-200 rounded-tl-none' %>">
-                                <%= msg.content %>
+                            <!-- Contenido -->
+                            <div class="px-5 py-3 rounded-2xl shadow-sm text-sm 
+                                <%= isAI ? 'bg-white border border-teal-100 text-gray-800 prose' : 
+                                   (isMe ? 'bg-teal-800 text-white rounded-tr-none' : 'bg-white text-gray-800 border border-gray-200 rounded-tl-none') %>">
+                                
+                                <% if (isAI) { %>
+                                    <!-- Contenedor Markdown (Se procesa con JS) -->
+                                    <div class="ai-markdown-content hidden"><%= msg.content %></div>
+                                    <!-- Fallback por si JS falla -->
+                                    <noscript><pre class="whitespace-pre-wrap font-sans"><%= msg.content %></pre></noscript>
+                                <% } else { %>
+                                    <!-- Mensaje normal de usuario -->
+                                    <p class="whitespace-pre-wrap leading-relaxed"><%= msg.content %></p>
+                                <% } %>
+
                             </div>
+                            
+                            <!-- Hora -->
                             <p class="text-[10px] text-gray-400 mt-1 <%= isMe ? 'text-right mr-1' : 'ml-1' %>">
                                 <%= new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %>
                             </p>
                         </div>
                     </div>
                 <% }) %>
-                
-                <!-- Ancla invisible para scroll -->
-                <div id="bottom"></div>
             </div>
 
             <!-- Input Area -->
             <div class="bg-white border-t border-gray-200 p-4">
                 <form action="/app/groups/<%= group.id %>/messages" method="POST" class="flex gap-2 max-w-4xl mx-auto">
-                    <!-- Botón Adjuntar (Visual por ahora) -->
-                    <button type="button" class="p-3 text-gray-400 hover:text-teal-600 hover:bg-gray-100 rounded-full transition">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                    </button>
-
-                    <input type="text" name="content" autocomplete="off" placeholder="Escribe un mensaje..." class="flex-1 bg-gray-100 text-gray-900 rounded-full px-5 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500 transition" required>
+                    <input type="text" name="content" autocomplete="off" 
+                           placeholder="Escribe aquí... Usa /bot para preguntar a la IA" 
+                           class="flex-1 bg-gray-50 text-gray-900 rounded-xl px-5 py-3 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition" required>
                     
-                    <button type="submit" class="bg-teal-900 hover:bg-teal-800 text-white rounded-full p-3 px-6 font-bold shadow-md transition flex items-center">
-                        <span>Enviar</span>
-                        <svg class="w-4 h-4 ml-2 transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    <button type="submit" class="bg-teal-900 hover:bg-teal-800 text-white rounded-xl px-5 py-3 font-bold shadow-md transition flex items-center">
+                        <span class="hidden sm:inline mr-2">Enviar</span>
+                        <svg class="w-5 h-5 transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                     </button>
                 </form>
             </div>
 
         </main>
     </div>
-
 </body>
 </html>
