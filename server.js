@@ -5,32 +5,34 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 
-// 1. Importar Rutas
+// --- 1. IMPORTACIÓN DE RUTAS ---
 const viewRoutes = require('./src/routes/viewRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const groupRoutes = require('./src/routes/groupRoutes');
 const aiRoutes = require('./src/routes/aiRoutes');
 const materialRoutes = require('./src/routes/materialRoutes');
-// Nueva ruta de pagos
 const paymentRoutes = require('./src/routes/paymentRoutes');
+const profileRoutes = require('./src/routes/profileRoutes');
+const reviewRoutes = require('./src/routes/reviewRoutes'); // <-- NUEVA RUTA
+const chatRoutes = require('./src/routes/chatRoutes');     // <-- RUTA FALTANTE DEL CHAT
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middlewares
+// --- MIDDLEWARES GLOBALES ---
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(cors());
 
-// Vistas
+// Configuración de Vistas EJS
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Middleware global para pasar 'req' a todas las vistas
+// Middleware para pasar 'req' a todas las vistas (Necesario para el navbar y optionalAuth)
 app.use((req, res, next) => {
     res.locals.req = req;
     next();
@@ -38,22 +40,25 @@ app.use((req, res, next) => {
 
 // --- 2. REGISTRO DE RUTAS ---
 
-// API y Admin
+// API y Backoffice
 app.use('/api/auth', authRoutes);
 app.use('/admin', adminRoutes);
 
-// Funcionalidades Específicas
+// Funcionalidades de la App (Requieren Login)
 app.use('/app/groups', groupRoutes);
 app.use('/tutor-ai', aiRoutes);
 app.use('/app/materials', materialRoutes);
+app.use('/app/profile', profileRoutes);
+app.use('/app/reviews', reviewRoutes); 
+app.use('/app/chat', chatRoutes); // <--- CONEXIÓN CRÍTICA DEL CHAT
 
-// Ruta de Precios y Pagos
-app.use('/pricing', paymentRoutes); // <-- AQUÍ ESTÁ LA NUEVA RUTA
+// Pagos
+app.use('/pricing', paymentRoutes);
 
-// Vistas Generales (Al final)
+// Vistas Generales (Landing, Marketplace, Login/Register) - Al final
 app.use('/', viewRoutes);
 
-// Arrancar
+// --- ARRANQUE DEL SERVIDOR ---
 app.listen(PORT, () => {
     console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
 });

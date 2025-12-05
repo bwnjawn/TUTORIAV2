@@ -2,8 +2,23 @@
 <html lang="es">
 <head>
     <%- include('../partials/head') %>
+    <!-- Estilos para las estrellas interactivas -->
+    <style>
+        .rate { float: left; height: 46px; padding: 0 10px; }
+        .rate:not(:checked) > input { position:absolute; top:-9999px; }
+        .rate:not(:checked) > label { float:right; width:1em; overflow:hidden; white-space:nowrap; cursor:pointer; font-size:30px; color:#ccc; }
+        .rate:not(:checked) > label:before { content: '★ '; }
+        .rate > input:checked ~ label { color: #ffc700; }
+        .rate:not(:checked) > label:hover,
+        .rate:not(:checked) > label:hover ~ label { color: #deb217; }
+        .rate > input:checked + label:hover,
+        .rate > input:checked + label:hover ~ label,
+        .rate > input:checked ~ label:hover,
+        .rate > input:checked ~ label:hover ~ label,
+        .rate > label:hover ~ input:checked ~ label { color: #c59b08; }
+    </style>
 </head>
-<body class="bg-gray-50 font-body flex flex-col min-h-screen">
+<body class="bg-gray-50 font-body flex flex-col min-h-screen" x-data="{ showRateModal: false, activeTutorId: '', activeTutorName: '' }">
 
     <!-- Navbar Wrapper -->
     <div class="bg-teal-900 sticky top-0 z-50">
@@ -17,10 +32,23 @@
             <h1 class="text-4xl font-bold text-teal-900 mb-4 font-heading">Encuentra tu Ayudantía Ideal 🚀</h1>
             <p class="text-lg text-gray-600 mb-8">Conecta con estudiantes expertos dispuestos a ayudarte.</p>
             
+            <!-- Alertas -->
+            <% if (typeof req !== 'undefined' && req.query.alert === 'review_success') { %>
+                <div class="max-w-2xl mx-auto bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm text-center">
+                    <p class="font-bold">¡Gracias por tu opinión!</p>
+                    <p>Tu calificación ha sido registrada exitosamente.</p>
+                </div>
+            <% } %>
+            <% if (typeof req !== 'undefined' && req.query.error) { %>
+                <div class="max-w-2xl mx-auto bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm text-center">
+                    <p class="font-bold">Error</p>
+                    <p><%= decodeURIComponent(req.query.error) %></p>
+                </div>
+            <% } %>
+
             <form action="/marketplace" method="GET" class="max-w-2xl mx-auto flex flex-col md:flex-row gap-4 bg-white p-4 rounded-2xl shadow-lg border border-gray-100">
                 <div class="flex-grow relative">
                     <svg class="w-5 h-5 absolute left-3 top-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <!-- El value mantiene lo que el usuario escribió -->
                     <input type="text" name="subject" value="<%= typeof filters !== 'undefined' && filters.subject ? filters.subject : '' %>" 
                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 outline-none" 
                            placeholder="¿Qué quieres aprender? (Ej. Cálculo, Python)">
@@ -38,13 +66,6 @@
             </form>
         </div>
 
-        <!-- Mensaje de Error (si hubo problema iniciando chat con uno mismo) -->
-        <% if (typeof error !== 'undefined' && error === 'self_chat') { %>
-            <div class="max-w-2xl mx-auto bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-8 text-center rounded-r">
-                <p>No puedes iniciar un chat contigo mismo 😉</p>
-            </div>
-        <% } %>
-
         <!-- Resultados -->
         <% if (classes.length === 0) { %>
             <div class="text-center py-20">
@@ -58,9 +79,34 @@
         <% } else { %>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <% classes.forEach(c => { %>
+                    <% 
+                        // Extraer datos del perfil
+                        const tutorName = c.profiles ? (c.profiles.first_name + ' ' + (c.profiles.last_name_1 || '')) : 'Tutor';
+                        const tutorAvatar = c.profiles && c.profiles.avatar_url ? c.profiles.avatar_url : null;
+                        
+                        // Datos de calificación (Si no existen, defaults a 0.0)
+                        // Utilizamos una función para generar estrellas SVG basadas en el rating.
+                        const rawRating = c.profiles && c.profiles.average_rating ? parseFloat(c.profiles.average_rating) : 0;
+                        const rating = rawRating.toFixed(1);
+                        const reviewCount = c.profiles && c.profiles.reviews_count ? c.profiles.reviews_count : 0;
+                        
+                        // Función simple para generar estrellas (usaremos la lógica de Alpine para no sobrecargar el EJS)
+                        const getStarIcon = (filled) => `
+                            <svg class="w-4 h-4 fill-current ${filled ? 'text-yellow-500' : 'text-gray-300'}" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        `;
+
+                        // Generar 5 iconos de estrella
+                        let starsHtml = '';
+                        for (let i = 1; i <= 5; i++) {
+                            starsHtml += getStarIcon(i <= Math.round(rawRating));
+                        }
+                    %>
+
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300 group flex flex-col h-full">
                         
-                        <!-- Header de la Tarjeta (Materia y Precio) -->
+                        <!-- Header de la Tarjeta -->
                         <div class="p-6 pb-4 border-b border-gray-50 relative overflow-hidden">
                             <div class="absolute top-0 right-0 w-24 h-24 bg-lime-100 rounded-bl-full -mr-10 -mt-10 opacity-50 group-hover:scale-110 transition-transform"></div>
                             
@@ -78,43 +124,53 @@
                             </h3>
                         </div>
 
-                        <!-- Cuerpo (Descripción) -->
+                        <!-- Cuerpo -->
                         <div class="p-6 pt-4 flex-grow">
                             <p class="text-gray-600 text-sm line-clamp-3 mb-4"><%= c.description %></p>
                             
                             <!-- Info del Tutor -->
-                            <div class="flex items-center mt-auto pt-4 border-t border-gray-50">
-                                <!-- AVATAR O INICIAL -->
-                                <div class="flex-shrink-0 mr-3">
-                                    <% if (c.profiles && c.profiles.avatar_url) { %>
-                                        <img class="h-10 w-10 rounded-full object-cover border border-gray-200" src="<%= c.profiles.avatar_url %>" alt="">
-                                    <% } else { %>
-                                        <div class="h-10 w-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm border border-indigo-200">
-                                            <%= (c.profiles && c.profiles.first_name) ? c.profiles.first_name.charAt(0).toUpperCase() : 'T' %>
+                            <div class="flex items-center mt-auto pt-4 border-t border-gray-50 justify-between">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 mr-3">
+                                        <% if (tutorAvatar) { %>
+                                            <img class="h-10 w-10 rounded-full object-cover border border-gray-200" src="<%= tutorAvatar %>" alt="">
+                                        <% } else { %>
+                                            <div class="h-10 w-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm border border-indigo-200">
+                                                <%= tutorName.charAt(0).toUpperCase() %>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold text-gray-900"><%= tutorName %></p>
+                                        
+                                        <!-- ESTRELLAS VISUALES - MOSTRAR CALIFICACIÓN -->
+                                        <div class="flex items-center text-xs">
+                                            <span class="font-bold mr-1 text-gray-700"><%= rating %></span>
+                                            <span class="flex">
+                                                <%- starsHtml %>
+                                            </span>
+                                            <span class="text-gray-400 ml-1">(<%= reviewCount %>)</span>
                                         </div>
-                                    <% } %>
+                                    </div>
                                 </div>
-                                <div>
-                                    <p class="text-sm font-bold text-gray-900">
-                                        <%= c.profiles ? (c.profiles.first_name + ' ' + (c.profiles.last_name_1 || '')) : 'Tutor' %>
-                                    </p>
-                                    <p class="text-xs text-gray-500 flex items-center">
-                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
-                                        <%= c.profiles && c.profiles.role === 'tutor' ? 'Tutor Verificado' : 'Nuevo Tutor' %>
-                                    </p>
-                                </div>
+
+                                <!-- Botón para abrir modal de calificación -->
+                                <% if (typeof user !== 'undefined' && user.id !== c.tutor_id) { %>
+                                    <button @click="showRateModal = true; activeTutorId = '<%= c.tutor_id %>'; activeTutorName = '<%= tutorName %>'" 
+                                            class="text-gray-400 hover:text-yellow-500 transition p-1" title="Calificar Tutor">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                                    </button>
+                                <% } %>
                             </div>
                         </div>
 
-                        <!-- LÓGICA DE CONTACTO (INTEGRACIÓN CHAT) -->
+                        <!-- Botón Contactar -->
                         <div class="px-6 pb-6">
                             <% if (typeof user !== 'undefined' && user) { %>
-                                <!-- Si está logueado, inicia chat llamando al controlador -->
                                 <a href="/app/chat/start/<%= c.tutor_id %>" class="block w-full py-3 px-4 bg-gray-900 hover:bg-lime-400 hover:text-teal-900 text-white text-center font-bold rounded-xl transition-all duration-200 shadow-md">
                                     Contactar
                                 </a>
                             <% } else { %>
-                                <!-- Si NO está logueado, manda al login -->
                                 <a href="/login" class="block w-full py-3 px-4 bg-gray-200 hover:bg-gray-300 text-gray-700 text-center font-bold rounded-xl transition-all duration-200">
                                     Inicia sesión para contactar
                                 </a>
@@ -127,6 +183,46 @@
         <% } %>
 
     </main>
+
+    <!-- MODAL DE CALIFICACIÓN -->
+    <div x-show="showRateModal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm" x-transition.opacity>
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 relative" @click.away="showRateModal = false">
+            <button @click="showRateModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">&times;</button>
+            
+            <h2 class="text-2xl font-bold text-teal-900 mb-2 text-center">Calificar Tutor</h2>
+            <p class="text-center text-gray-500 text-sm mb-6">¿Qué tal fue tu experiencia con <span x-text="activeTutorName" class="font-bold"></span>?</p>
+            
+            <form action="/app/reviews/create" method="POST">
+                <input type="hidden" name="tutor_id" :value="activeTutorId">
+                
+                <!-- Estrellas CSS -->
+                <div class="flex justify-center mb-6">
+                    <div class="rate">
+                        <input type="radio" id="star5" name="rating" value="5" />
+                        <label for="star5" title="text">5 stars</label>
+                        <input type="radio" id="star4" name="rating" value="4" />
+                        <label for="star4" title="text">4 stars</label>
+                        <input type="radio" id="star3" name="rating" value="3" />
+                        <label for="star3" title="text">3 stars</label>
+                        <input type="radio" id="star2" name="rating" value="2" />
+                        <label for="star2" title="text">2 stars</label>
+                        <input type="radio" id="star1" name="rating" value="1" required />
+                        <label for="star1" title="text">1 star</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <textarea name="comment" rows="3" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-teal-500 outline-none resize-none" placeholder="Escribe un comentario breve (opcional)..."></textarea>
+                </div>
+                
+                <div class="flex justify-center">
+                    <button type="submit" class="bg-lime-400 hover:bg-lime-300 text-teal-900 font-bold py-3 px-8 rounded-xl shadow-md transition w-full">
+                        Enviar Calificación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <%- include('../partials/footer') %>
 

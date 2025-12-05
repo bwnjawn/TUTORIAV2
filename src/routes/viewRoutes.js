@@ -6,19 +6,21 @@ const viewController = require('../controllers/viewController');
 const tutorController = require('../controllers/tutorController');
 const classController = require('../controllers/classController');
 const marketplaceController = require('../controllers/marketplaceController');
-// Ya no necesitamos importar materialController aquí, 
-// ya que materialRoutes se encarga de todo.
 
 // Middleware de Seguridad
-const { isAuthenticated } = require('../middlewares/authMiddleware');
+// Importamos optionalAuth para las páginas públicas
+const { isAuthenticated, optionalAuth } = require('../middlewares/authMiddleware');
 
-// --- RUTAS PÚBLICAS ---
-router.get('/', viewController.renderLanding);
+// --- RUTAS PÚBLICAS (Con Autenticación Opcional) ---
+// Ahora el servidor verificará si hay sesión antes de mostrar estas páginas.
+router.get('/', optionalAuth, viewController.renderLanding);
+router.get('/marketplace', optionalAuth, marketplaceController.renderMarketplace);
+
+// Rutas de Acceso (Login/Register no necesitan auth, si ya estás dentro te redirigen)
 router.get('/login', viewController.renderLogin);
 router.get('/register', viewController.renderRegister);
-router.get('/marketplace', marketplaceController.renderMarketplace);
 
-// --- RUTAS PRIVADAS ---
+// --- RUTAS PRIVADAS (Requieren Autenticación Estricta) ---
 router.get('/app/dashboard', isAuthenticated, viewController.renderDashboard);
 
 // Perfil Tutor
@@ -30,14 +32,11 @@ router.get('/app/my-classes', isAuthenticated, classController.renderMyClasses);
 router.get('/app/my-classes/create', isAuthenticated, classController.renderCreateClass);
 router.post('/app/my-classes/create', isAuthenticated, classController.createClass);
 
-// Redirección Grupos
+// Redirecciones
 router.get('/groups', (req, res) => res.redirect('/app/groups'));
-
-// MATERIALES (La vista es manejada por /app/materials en server.js, 
-// pero mantenemos los placeholders por si acaso)
 router.get('/materiales', (req, res) => res.redirect('/app/materials'));
 
-// Placeholders restantes
+// Placeholders
 router.get('/pricing', viewController.renderPlaceholder);
 
 module.exports = router;
